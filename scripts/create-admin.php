@@ -4,7 +4,7 @@ if (PHP_SAPI!=='cli') {http_response_code(403);exit;}
 require_once __DIR__.'/../app/core.php';
 function prompt(string $label): string {fwrite(STDOUT,$label);$line=fgets(STDIN);if($line===false) throw new RuntimeException('Input ended.');return rtrim($line,"\r\n");}
 try {
-    $config=require_once __DIR__.'/../app/config.php';
+    $config=require __DIR__.'/../app/config.php';
     if (!in_array($config['driver'],PDO::getAvailableDrivers(),true)) throw new RuntimeException('Enable the PDO driver: '.$config['driver']);
     $student=prompt('Administrator student ID: ');$name=prompt('Full name: ');$email=prompt('Email: ');
     fwrite(STDOUT,"Password input is visible in this terminal. Use a private terminal.\n");
