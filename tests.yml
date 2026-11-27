@@ -1,0 +1,62 @@
+name: PHP checks
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-test-password
+          MYSQL_ROOT_HOST: '%'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -pci-test-password"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    env:
+      DB_HOST: 127.0.0.1
+      DB_USER: root
+      DB_PASSWORD: ci-test-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql
+      - name: Syntax and unit checks
+        run: |
+          find . -name '*.php' -print0 | xargs -0 -n1 php -l
+          php tests/unit.php
+      - name: Import schema and create test administrator
+        run: |
+          mysql -h 127.0.0.1 -u root -p"$DB_PASSWORD" < sql/club_management.sql
+          printf '%s\n' testadmin 'Test Admin' testadmin@example.org TestPass123 TestPass123 | php scripts/create-admin.php
+      - name: HTTP integration checks
+        run: |
+          php -S 127.0.0.1:8080 -t public > /tmp/club-php.log 2>&1 &
+          for i in {1..15}; do curl -fsS http://127.0.0.1:8080/index.php >/dev/null && break; sleep 1; done
+          python3 tests/http_test.py
+      - name: Show PHP server log on failure
+        if: failure()
+        run: cat /tmp/club-php.log || true
+  sqlite:
+    runs-on: ubuntu-latest
+    env:
+      DB_DRIVER: sqlite
+      DB_SQLITE_PATH: /tmp/clubhub-ci.sqlite
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_sqlite
+      - name: Setup and run HTTP tests
+        run: |
+          printf '%s\n' testadmin 'Test Admin' testadmin@example.org TestPass123 TestPass123 | php scripts/setup.php
+          php -S 127.0.0.1:8080 -t public > /tmp/club-php.log 2>&1 &
+          for i in {1..15}; do curl -fsS http://127.0.0.1:8080/index.php >/dev/null && break; sleep 1; done
+          python3 tests/http_test.py
+      - name: Show PHP server log on failure
+        if: failure()
+        run: cat /tmp/club-php.log || true
