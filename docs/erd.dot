@@ -1,0 +1,19 @@
+digraph ERD {
+ graph [bgcolor="transparent", rankdir=LR, nodesep=0.36, ranksep=0.72, splines=polyline, pad=0.08];
+ node [shape=record, style="filled,rounded", fillcolor="#F0F6FA", color="#9DB3C4", fontname="DejaVu Sans", fontsize=10, margin="0.12,0.08"];
+ edge [color="#4D7788", fontname="DejaVu Sans", fontsize=8, arrowsize=0.55];
+ users [label="{USERS|PK id\lUQ student_id, email\lname, password_hash, is_admin\l}",fillcolor="#D8EBF1"];
+ clubs [label="{CLUBS|PK id\lUQ name\l}",fillcolor="#D8EBF1"];
+ leads [label="{CLUB_LEADS|PK/FK club_id\lPK/FK user_id\l}"];
+ memberships [label="{MEMBERSHIPS|PK/FK club_id\lPK/FK user_id\lplan, activity\l}"];
+ recruitment [label="{RECRUITMENT|PK id\lFK club_id, user_id (optional)\lfirst_name, middle_name, last_name\ldob, status\l}"];
+ phones [label="{RECRUITMENT_MOBILE|PK/FK recruitment_id\lPK mobile\l}"];
+ executives [label="{EXECUTIVES|PK id\lFK club_id\lposition, name\lstart_date, end_date\l}"];
+ events [label="{CLUB_EVENTS|PK id\lFK club_id\lname, event_date\l}"];
+ participants [label="{EVENT_PARTICIPANTS|PK/FK event_id\lPK/FK user_id\l}"];
+ tasks [label="{TASKS|PK id\lFK club_id, user_id\lname, status\l}"];
+ {rank=same; users; clubs}
+ {rank=same; leads; memberships; recruitment; executives; events; tasks}
+ {rank=same; phones; participants}
+ users -> leads; clubs -> leads; users -> memberships; clubs -> memberships; users -> recruitment [style=dashed]; clubs -> recruitment; recruitment -> phones; clubs -> executives; clubs -> events; events -> participants; users -> participants; users -> tasks; clubs -> tasks;
+}
