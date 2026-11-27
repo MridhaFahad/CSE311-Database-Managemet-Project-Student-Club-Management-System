@@ -16,7 +16,11 @@ try {
         $sql=file_get_contents(__DIR__.'/../sql/club_management_sqlite.sql');
     } else throw new RuntimeException('Unsupported database driver.');
     // This schema contains no semicolons inside string literals or procedures.
-    foreach(explode(';',$sql) as $statement) { $statement=trim(preg_replace('/^\s*--[^\n]*$/m','',$statement)); if($statement!=='') db()->exec($statement); }
+    $sql = preg_replace('/^\s*--[^\n]*$/m', '', $sql);
+    foreach (explode(';', $sql) as $statement) {
+        $statement = trim($statement);
+        if ($statement !== '') db()->exec($statement);
+    }
     echo "Database initialized ({$c['driver']}).\n";
     if (!one('SELECT id FROM users WHERE is_admin=1 LIMIT 1')) require __DIR__.'/create-admin.php';
     else echo "Administrator already exists; existing data preserved.\n";
