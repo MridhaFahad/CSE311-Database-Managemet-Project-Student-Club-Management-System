@@ -1,0 +1,5 @@
+# Apache/XAMPP fallback: only public/ is intended to be reachable.
+Options -Indexes
+RewriteEngine On
+RewriteRule ^$ public/ [R=302,L]
+RewriteRule ^(?:app|sql|scripts|tests|storage|\.github|\.git)(?:/|$) - [F,L,NC]
